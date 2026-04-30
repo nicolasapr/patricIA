@@ -1,0 +1,267 @@
+/* ═══════════════════════════════════════════
+   Jarvis — Reactive Blue Orb Stylesheet
+   ═══════════════════════════════════════════ */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    background: #000;
+    color: #e0e0e0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    user-select: none;
+}
+
+#container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+}
+
+/* ── Orb Container ─────────────────────────────── */
+#orb-wrapper {
+    position: relative;
+    width: 280px;
+    height: 280px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+/* ── Orb Core ──────────────────────────────────── */
+#orb {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    transition: transform 0.3s ease;
+}
+
+.orb-core {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%,
+        #4fc3f7 0%,
+        #0288d1 40%,
+        #01579b 70%,
+        #002f6c 100%
+    );
+    z-index: 2;
+}
+
+.orb-glow {
+    position: absolute;
+    inset: -30px;
+    border-radius: 50%;
+    background: radial-gradient(circle,
+        rgba(79, 195, 247, 0.3) 0%,
+        rgba(2, 136, 209, 0.15) 40%,
+        transparent 70%
+    );
+    z-index: 1;
+    filter: blur(15px);
+}
+
+/* ── Orb Rings ─────────────────────────────────── */
+.orb-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(79, 195, 247, 0.2);
+    z-index: 0;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.ring-1 { width: 200px; height: 200px; }
+.ring-2 { width: 240px; height: 240px; border-color: rgba(79, 195, 247, 0.1); }
+.ring-3 { width: 270px; height: 270px; border-color: rgba(79, 195, 247, 0.05); }
+
+/* ── IDLE State: Gentle pulse ──────────────────── */
+#orb.idle .orb-core {
+    animation: idle-pulse 3s ease-in-out infinite;
+}
+
+#orb.idle .orb-glow {
+    animation: idle-glow 3s ease-in-out infinite;
+}
+
+#orb.idle .ring-1 {
+    animation: idle-ring 3s ease-in-out infinite;
+}
+
+@keyframes idle-pulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 30px rgba(79, 195, 247, 0.2); }
+    50% { transform: scale(1.04); box-shadow: 0 0 45px rgba(79, 195, 247, 0.3); }
+}
+
+@keyframes idle-glow {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 0.9; }
+}
+
+@keyframes idle-ring {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.3; }
+    50% { transform: translate(-50%, -50%) scale(1.05); opacity: 0.5; }
+}
+
+/* ── LISTENING State: Bright glow + expanding rings ─ */
+#orb.listening .orb-core {
+    animation: listening-pulse 0.8s ease-in-out infinite;
+    background: radial-gradient(circle at 35% 35%,
+        #80d8ff 0%,
+        #4fc3f7 30%,
+        #0288d1 60%,
+        #01579b 100%
+    );
+}
+
+#orb.listening .orb-glow {
+    animation: listening-glow 0.8s ease-in-out infinite;
+    background: radial-gradient(circle,
+        rgba(128, 216, 255, 0.5) 0%,
+        rgba(79, 195, 247, 0.3) 40%,
+        transparent 70%
+    );
+}
+
+#orb.listening .ring-1 {
+    animation: listening-ring 1.5s ease-out infinite;
+    border-color: rgba(128, 216, 255, 0.5);
+}
+
+#orb.listening .ring-2 {
+    animation: listening-ring 1.5s ease-out infinite 0.3s;
+    border-color: rgba(128, 216, 255, 0.3);
+}
+
+#orb.listening .ring-3 {
+    animation: listening-ring 1.5s ease-out infinite 0.6s;
+    border-color: rgba(128, 216, 255, 0.15);
+}
+
+@keyframes listening-pulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 50px rgba(79, 195, 247, 0.4); }
+    50% { transform: scale(1.08); box-shadow: 0 0 70px rgba(128, 216, 255, 0.6); }
+}
+
+@keyframes listening-glow {
+    0%, 100% { opacity: 0.8; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.1); }
+}
+
+@keyframes listening-ring {
+    0% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
+    100% { transform: translate(-50%, -50%) scale(1.8); opacity: 0; }
+}
+
+/* ── THINKING State: Fast spinning + rotating gradient ─ */
+#orb.thinking .orb-core {
+    animation: thinking-spin 1s linear infinite;
+    background: conic-gradient(
+        #4fc3f7, #0288d1, #4fc3f7, #01579b, #4fc3f7
+    );
+}
+
+#orb.thinking .orb-glow {
+    animation: thinking-glow 0.6s ease-in-out infinite;
+}
+
+#orb.thinking .ring-1 {
+    animation: thinking-ring 2s linear infinite;
+    border-color: rgba(79, 195, 247, 0.4);
+    border-style: dashed;
+}
+
+@keyframes thinking-spin {
+    0% { transform: rotate(0deg) scale(1.02); }
+    100% { transform: rotate(360deg) scale(1.02); }
+}
+
+@keyframes thinking-glow {
+    0%, 100% { opacity: 0.7; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.15); }
+}
+
+@keyframes thinking-ring {
+    0% { transform: translate(-50%, -50%) rotate(0deg); }
+    100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* ── SPEAKING State: Vertical mouth-like pulse ── */
+#orb.speaking .orb-core {
+    animation: speaking-pulse 0.4s ease-in-out infinite;
+    background: radial-gradient(circle at 50% 40%,
+        #b3e5fc 0%,
+        #4fc3f7 25%,
+        #0288d1 50%,
+        #01579b 100%
+    );
+}
+
+#orb.speaking .orb-glow {
+    animation: speaking-glow 0.4s ease-in-out infinite;
+}
+
+#orb.speaking .ring-1 {
+    animation: speaking-ring 0.5s ease-in-out infinite alternate;
+    border-color: rgba(79, 195, 247, 0.5);
+}
+
+@keyframes speaking-pulse {
+    0%, 100% { transform: scaleX(1) scaleY(1); box-shadow: 0 0 40px rgba(79, 195, 247, 0.4); }
+    25% { transform: scaleX(0.92) scaleY(1.08); box-shadow: 0 0 55px rgba(79, 195, 247, 0.5); }
+    50% { transform: scaleX(1.05) scaleY(0.95); box-shadow: 0 0 50px rgba(128, 216, 255, 0.5); }
+    75% { transform: scaleX(0.95) scaleY(1.05); box-shadow: 0 0 55px rgba(79, 195, 247, 0.4); }
+}
+
+@keyframes speaking-glow {
+    0%, 100% { opacity: 0.7; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.05); }
+}
+
+@keyframes speaking-ring {
+    0% { transform: translate(-50%, -50%) scale(1); opacity: 0.4; }
+    100% { transform: translate(-50%, -50%) scale(1.15); opacity: 0.6; }
+}
+
+/* ── Status & Text ─────────────────────────────── */
+#status {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.4);
+    letter-spacing: 0.5px;
+}
+
+#status kbd {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+#transcription {
+    font-size: 18px;
+    color: rgba(79, 195, 247, 0.8);
+    min-height: 24px;
+    text-align: center;
+    max-width: 600px;
+    font-style: italic;
+}
+
+#response {
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.6);
+    min-height: 20px;
+    text-align: center;
+    max-width: 600px;
+    line-height: 1.6;
+}

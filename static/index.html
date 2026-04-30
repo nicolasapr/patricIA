@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jarvis — Course Assistant</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div id="container">
+        <div id="orb-wrapper">
+            <div id="orb" class="idle">
+                <div class="orb-core"></div>
+                <div class="orb-glow"></div>
+                <div class="orb-ring ring-1"></div>
+                <div class="orb-ring ring-2"></div>
+                <div class="orb-ring ring-3"></div>
+            </div>
+        </div>
+        <div id="status">Pressione <kbd>Espaço</kbd> ou clique para falar</div>
+        <div id="transcription"></div>
+        <div id="response"></div>
+    </div>
+    <audio id="audio-player" autoplay></audio>
+    <script src="/static/app.js"></script>
+</body>
+</html>
