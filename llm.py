@@ -32,7 +32,11 @@ class LLMAdapter:
         self.client = OpenAI(**client_kwargs)
         logger.info("LLM adapter: provider=%s model=%s", self.provider, self.model)
 
-    def generate(self, system_prompt: str, user_prompt: str, stream: bool = False) -> str:
+    def generate(
+            self,
+            system_prompt: str,
+            user_prompt: str,
+            stream: bool = False) -> str:
         """Generate a response from the LLM.
 
         Args:

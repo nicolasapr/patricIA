@@ -58,7 +58,11 @@ class RAGPipeline:
                 chunk_index += 1
                 # Keep overlap from previous chunk
                 words = current_chunk.split()
-                overlap_text = " ".join(words[-overlap_words:]) if (overlap_words := min(len(words), overlap // 5)) > 0 else ""
+                overlap_text = (
+                    " ".join(words[-overlap_words:])
+                    if (overlap_words := min(len(words), overlap // 5)) > 0
+                    else ""
+                )
                 current_chunk = overlap_text + "\n\n" + para if overlap_text else para
             else:
                 current_chunk = current_chunk + "\n\n" + para if current_chunk else para
@@ -89,7 +93,9 @@ class RAGPipeline:
 
         # Build IDs and metadata
         ids = [f"{filepath.stem}_{c['chunk_index']}" for c in chunks]
-        metadatas = [{"source": c["source"], "chunk_index": c["chunk_index"], "title": c["title"]} for c in chunks]
+        metadatas = [{"source": c["source"],
+                      "chunk_index": c["chunk_index"],
+                      "title": c["title"]} for c in chunks]
 
         # Upsert into collection
         self.collection.upsert(

@@ -3,7 +3,6 @@
 import asyncio
 import io
 import logging
-import struct
 import wave
 
 import numpy as np
@@ -28,9 +27,9 @@ class TTSEngine:
 
         try:
             from TTS.api import TTS as CoquiTTS
-            model_path = config.XTTS_MODEL_PATH or "tts_models/multilingual/multi-dataset/xtts_v2"
-            logger.info("Loading XTTS v2 model: %s", model_path)
-            self._xtts_model = CoquiTTS(model_path).to("cuda" if _cuda_available() else "cpu")
+            logger.info("Loading XTTS v2 model: %s", config.XTTS_MODEL_PATH)
+            self._xtts_model = CoquiTTS(config.XTTS_MODEL_PATH).to(
+                "cuda" if _cuda_available() else "cpu")
             logger.info("XTTS v2 model loaded")
             return self._xtts_model
         except Exception as e:
@@ -130,12 +129,22 @@ def _mp3_to_wav(mp3_data: bytes) -> bytes:
     """Convert MP3 bytes to WAV bytes using ffmpeg."""
     import subprocess
     try:
-        result = subprocess.run(
-            ["ffmpeg", "-i", "pipe:0", "-f", "wav", "-acodec", "pcm_s16le", "-ar", "24000", "-ac", "1", "pipe:1"],
-            input=mp3_data,
-            capture_output=True,
-            timeout=10,
-        )
+        result = subprocess.run(["ffmpeg",
+                                 "-i",
+                                 "pipe:0",
+                                 "-f",
+                                 "wav",
+                                 "-acodec",
+                                 "pcm_s16le",
+                                 "-ar",
+                                 "24000",
+                                 "-ac",
+                                 "1",
+                                 "pipe:1"],
+                                input=mp3_data,
+                                capture_output=True,
+                                timeout=10,
+                                )
         if result.returncode == 0:
             return result.stdout
     except Exception as e:

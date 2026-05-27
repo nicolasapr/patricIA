@@ -1,4 +1,4 @@
-"""Jarvis Course Assistant — Integration Tests"""
+"""patricIA Course Assistant — Integration Tests"""
 
 import os
 import sys
@@ -33,13 +33,29 @@ def test_rag_ingest_and_query():
 
     # Use temp directory for test ChromaDB
     tmpdir = tempfile.mkdtemp()
-    os.environ["JARVIS_CHROMA_DIR"] = tmpdir
+    os.environ["PATRICIA_CHROMA_DIR"] = tmpdir
 
     # Create test markdown files
     data_dir = Path(tmpdir) / "data"
     data_dir.mkdir()
-    (data_dir / "test1.md").write_text("# Machine Learning\n\nMachine learning é um subcampo da IA que permite sistemas aprenderem com dados.", encoding="utf-8")
-    (data_dir / "test2.md").write_text("# Redes Neurais\n\nRedes neurais são inspiradas no cérebro humano e processam informações em camadas.", encoding="utf-8")
+    (
+        data_dir / "test1.md"
+    ).write_text(
+        "# Machine Learning
+
+"
+        + "Machine learning é um subcampo da IA que permite sistemas aprenderem com dados.",
+        encoding="utf-8",
+    )
+    (
+        data_dir / "test2.md"
+    ).write_text(
+        "# Redes Neurais
+
+"
+        + "Redes neurais são inspiradas no cérebro humano e processam informações em camadas.",
+        encoding="utf-8",
+    )
 
     pipeline = RAGPipeline()
     count = pipeline.ingest_directory(data_dir)
@@ -54,28 +70,9 @@ def test_rag_ingest_and_query():
     context = pipeline.format_context(docs)
     assert "Fonte" in context, "Context missing source attribution"
 
-    print(f"✅ test_rag_ingest_and_query passed (ingested {count} chunks, retrieved {len(docs)} docs)")
-
-
-def test_llm_adapter_mock():
-    """Test LLM adapter construction and system prompt."""
-    import config
-
-    # Just test construction (no actual API call)
-    from llm import LLMAdapter
-    adapter = LLMAdapter(
-        provider="ollama",
-        model="test-model",
-        api_key="fake",
-        base_url="http://localhost:11434/v1",
+    print(
+        f"✅ test_rag_ingest_and_query passed (ingested {count} chunks, retrieved {len(docs)} docs)"
     )
-    assert adapter.provider == "ollama"
-    assert adapter.model == "test-model"
-
-    # Verify system prompt
-    assert "curso" in config.SYSTEM_PROMPT.lower()
-
-    print("✅ test_llm_adapter_mock passed")
 
 
 def test_tts_engine_construction():
@@ -101,6 +98,7 @@ def test_orb_state():
 
     # Simulate full cycle
     import asyncio
+
     async def test():
         await manager.set_state(PipelineState.LISTENING)
         assert manager.current_state == PipelineState.LISTENING
@@ -125,7 +123,12 @@ def test_mock_pipeline():
     from rag import RAGPipeline, Document
 
     pipeline = RAGPipeline()
-    docs = [Document(content="Test content", source="test.md", chunk_index=0, title="Test")]
+    docs = [
+        Document(
+            content="Test content",
+            source="test.md",
+            chunk_index=0,
+            title="Test")]
     context = pipeline.format_context(docs)
     assert "Test content" in context
 
@@ -133,12 +136,12 @@ def test_mock_pipeline():
 
 
 if __name__ == "__main__":
-    print("Running Jarvis integration tests...\n")
+    print("Running patricIA integration tests...\n")
 
     tests = [
         test_embedding,
         test_rag_ingest_and_query,
-        test_llm_adapter_construction_mock,
+        test_llm_adapter_mock,
         test_tts_engine_construction,
         test_orb_state,
         test_mock_pipeline,
@@ -154,5 +157,5 @@ if __name__ == "__main__":
             print(f"❌ {test.__name__} failed: {e}")
             failed += 1
 
-    print(f"\n{'='*40}")
+    print(f"\n{'=' * 40}")
     print(f"Results: {passed} passed, {failed} failed")

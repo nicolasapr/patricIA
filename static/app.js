@@ -1,5 +1,5 @@
 /**
- * Jarvis Course Assistant — Frontend WebSocket Client
+ * patricIA Course Assistant — Frontend WebSocket Client
  * Reactive blue orb + real-time audio streaming
  */
 

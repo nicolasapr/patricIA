@@ -36,7 +36,8 @@ class EmbeddingEngine:
         embedding = self.model.encode([text], show_progress_bar=False)
         return embedding.tolist()[0]
 
-    def __call__(self, texts: Union[str, list[str]]) -> Union[list[float], list[list[float]]]:
+    def __call__(self, texts: Union[str, list[str]]
+                 ) -> Union[list[float], list[list[float]]]:
         if isinstance(texts, str):
             return self.embed_query(texts)
         return self.embed_texts(texts)

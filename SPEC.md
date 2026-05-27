@@ -1,8 +1,8 @@
-# Jarvis Course Assistant — Implementation Spec
+# patricIA Course Assistant — Implementation Spec
 
 ## 1. Summary
 
-A voice-first AI assistant ("Jarvis") for course presentations, running locally with a minimal HTML frontend (black background + reactive blue orb). The user speaks → faster-whisper transcribes locally → RAG pipeline (ChromaDB) retrieves relevant course material → LLM (OpenRouter or Ollama) generates an answer → Coqui XTTS v2 speaks the response back in Brazilian Portuguese. The blue orb reacts visually to each pipeline stage (listening, thinking, speaking, idle). All course knowledge comes from markdown files in a `Dados/` directory.
+A voice-first AI assistant ("patricIA") for course presentations, running locally with a minimal HTML frontend (black background + reactive blue orb). The user speaks → faster-whisper transcribes locally → RAG pipeline (ChromaDB) retrieves relevant course material → LLM (OpenRouter or Ollama) generates an answer → Coqui XTTS v2 speaks the response back in Brazilian Portuguese. The blue orb reacts visually to each pipeline stage (listening, thinking, speaking, idle). All course knowledge comes from markdown files in a `Dados/` directory.
 
 ## 2. Goals & Non-Goals
 

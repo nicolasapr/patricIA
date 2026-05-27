@@ -1,6 +1,5 @@
 """STT Engine — faster-whisper with local microphone capture"""
 
-import asyncio
 import logging
 import queue
 import threading
@@ -55,7 +54,6 @@ class STTEngine:
         audio_buffer = []
         silence_frames = 0
         max_silence = int(self.sample_rate * 1.5)  # 1.5s of silence = end of speech
-        frame_size = int(self.sample_rate * config.AUDIO_CHUNK_MS / 1000)
 
         while self._recording:
             try:

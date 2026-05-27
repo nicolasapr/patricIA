@@ -1,3 +1,4 @@
+# Core dependencies
 fastapi>=0.110.0
 uvicorn[standard]>=0.29.0
 websockets>=12.0
@@ -7,6 +8,25 @@ faster-whisper>=1.0.0
 sounddevice>=0.4.6
 numpy>=1.24.0
 openai>=1.12.0
-TTS>=0.22.0
-edge-tts>=6.1.9
 pydantic>=2.6.0
+
+# TTS — Coqui-TTS (community fork of archived Coqui TTS)
+# Requires PyTorch; install torch separately if not pulled as a dependency:
+#   pip install torch
+Coqui-TTS>=0.25.0
+
+# TTS fallback (cloud-based, no GPU needed)
+edge-tts>=6.1.9
+
+# ── System requirements ──────────────────────────────────────
+# ffmpeg — required for edge-tts MP3→WAV conversion
+#   Ubuntu/Debian: sudo apt install ffmpeg libportaudio2
+#   Fedora: sudo dnf install ffmpeg portaudio
+#   macOS: brew install ffmpeg portaudio
+#
+# libportaudio2 — required by sounddevice (STT microphone capture)
+#   (see install commands above)
+#
+# ── Python compatibility ─────────────────────────────────────
+# Tested on Python 3.10–3.14
+# Note: Coqui-TTS requires PyTorch; GPU recommended for XTTS v2

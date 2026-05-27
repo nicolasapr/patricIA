@@ -1,6 +1,5 @@
 """Orb State Manager — Broadcasts pipeline state via WebSocket"""
 
-import asyncio
 import logging
 from enum import Enum
 from typing import Set

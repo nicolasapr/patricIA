@@ -1,27 +1,29 @@
-"""Jarvis Course Assistant — FastAPI + WebSocket Pipeline"""
+"""patricIA Course Assistant — FastAPI + WebSocket Pipeline"""
 
 import argparse
 import base64
 import json
 import logging
 import asyncio
-from pathlib import Path
+
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
-from fastapi.responses import HTMLResponse, FileResponse
+from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 import config
-from orb import OrbStateManager, PipelineState, orb_manager
+from orb import PipelineState, orb_manager
 from rag import RAGPipeline
-from llm import LLMAdapter, get_adapter
-from tts import TTSEngine, get_engine as get_tts_engine
+from llm import get_adapter
 from stt import STTEngine
+from tts import get_engine as get_tts_engine
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(name)s] %(levelname)s: %(message)s")
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(name)s] %(levelname)s: %(message)s")
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="Jarvis Course Assistant")
+app = FastAPI(title="patricIA Course Assistant")
 
 # Mount static files
 app.mount("/static", StaticFiles(directory=str(config.STATIC_DIR)), name="static")
@@ -164,10 +166,13 @@ async def handle_text_input(ws: WebSocket, text: str):
 def main():
     import uvicorn
 
-    parser = argparse.ArgumentParser(description="Jarvis Course Assistant")
+    parser = argparse.ArgumentParser(description="patricIA Course Assistant")
     parser.add_argument("--host", default=config.HOST, help="Server host")
     parser.add_argument("--port", type=int, default=config.PORT, help="Server port")
-    parser.add_argument("--ingest", action="store_true", help="Ingest Dados/ before starting")
+    parser.add_argument(
+        "--ingest",
+        action="store_true",
+        help="Ingest Dados/ before starting")
     args = parser.parse_args()
 
     if args.ingest:
@@ -175,7 +180,7 @@ def main():
         count = rag.ingest_directory()
         logger.info("Ingested %d chunks", count)
 
-    logger.info("Starting Jarvis on %s:%d", args.host, args.port)
+    logger.info("Starting patricIA on %s:%d", args.host, args.port)
     uvicorn.run(app, host=args.host, port=args.port)
 
 

@@ -1,6 +1,6 @@
-# 🤖 Jarvis — Course Assistant
+# 🤖 patricIA — Course Assistant
 
-Assistente de voz com IA para apresentações de curso. Fale uma pergunta → Jarvis transcreve, busca no material do curso via RAG, gera uma resposta e fala de volta em português brasileiro.
+Assistente de voz com IA para apresentações de curso. Fale uma pergunta → patricIA transcreve, busca no material do curso via RAG, gera uma resposta e fala de volta em português brasileiro.
 
 ## 🌐 Arquitetura
 
@@ -14,9 +14,30 @@ Assistente de voz com IA para apresentações de curso. Fale uma pergunta → Ja
 ```
 
 ## 📁 Estrutura do Projeto
+## 🏗️ Detalhes da Arquitetura
+
+O patricIA segue uma arquitetura modular baseada em pipeline de processamento de voz:
 
 ```
-Jarvis/
+[Navegador] ←WebSocket→ [Backend FastAPI]
+                     ↓     ↓     ↓
+                 [STT]  [RAG]  [LLM]  [TTS]
+```
+
+Cada componente é desacoplado e comunica-se através de interfaces bem definidas, tornando o sistema extensível e manutenível.
+
+## 🧩 Componentes
+
+- **Frontend**: HTML/CSS/JS vanilla que orbita na tela e captura áudio via WebRTC.
+- **Backend**: FastAPI com endpoints WebSocket para comunicação real-time.
+- **STT**: faster-whisper para transcrição em tempo real com suporte a português.
+- **RAG**: Pipeline com ChromaDB e sentence-transformers para busca semântica no material do curso.
+- **LLM**: Adaptador que suporta OpenRouter (modelos na nuvem) e Ollama (modelos locais).
+- **TTS**: Coqui XTTS v2 com fallback para Microsoft Edge TTS.
+- **Gerenciador de Estado**: Controla os estados do orb (idle, ouvindo, pensando, falando) e sincroniza com o frontend.
+
+```
+patricIA/
 ├── app.py            # FastAPI server + WebSocket pipeline
 ├── config.py         # Configuração centralizada
 ├── embedding.py      # Embeddings locais (all-MiniLM-L6-v2)
@@ -37,10 +58,24 @@ Jarvis/
 
 ## 🚀 Setup
 
-### 1. Instalar dependências
+### 1. Instalar dependências do sistema
 
 ```bash
-cd ~/Projetos/Jarvis
+# ffmpeg (necessário para conversão MP3→WAV no edge-tts fallback)
+# Ubuntu/Debian:
+sudo apt install ffmpeg libportaudio2
+# Fedora:
+sudo dnf install ffmpeg portaudio
+# macOS:
+brew install ffmpeg portaudio
+```
+
+### 2. Instalar dependências Python
+
+> **Compatibilidade**: Python 3.10–3.14. Coqui-TTS requer PyTorch (GPU recomendada para XTTS v2).
+
+```bash
+cd ~/Projetos/patricIA
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
@@ -50,13 +85,13 @@ pip install -r requirements.txt
 
 ```bash
 # LLM (obrigatório para OpenRouter)
-export JARVIS_LLM_PROVIDER=openrouter
-export JARVIS_LLM_MODEL=anthropic/claude-sonnet-4
+export PATRICIA_LLM_PROVIDER=openrouter
+export PATRICIA_LLM_MODEL=anthropic/claude-sonnet-4
 export OPENROUTER_API_KEY=sua-chave-aqui
 
 # Ou usar Ollama local
-export JARVIS_LLM_PROVIDER=ollama
-export JARVIS_LLM_MODEL=llama3
+export PATRICIA_LLM_PROVIDER=ollama
+export PATRICIA_LLM_MODEL=llama3
 ```
 
 ### 3. Ingerir material do curso
@@ -110,14 +145,15 @@ Acesse: **http://localhost:8000**
 
 | Variável | Default | Descrição |
 |----------|---------|-----------|
-| `JARVIS_LLM_PROVIDER` | `openrouter` | Provider LLM (`openrouter` ou `ollama`) |
-| `JARVIS_LLM_MODEL` | `anthropic/claude-sonnet-4` | Modelo LLM |
+| `PATRICIA_LLM_PROVIDER` | `openrouter` | Provider LLM (`openrouter` ou `ollama`) |
+| `PATRICIA_LLM_MODEL` | `anthropic/claude-sonnet-4` | Modelo LLM |
 | `OPENROUTER_API_KEY` | — | API key do OpenRouter |
-| `JARVIS_WHISPER_MODEL` | `base` | Modelo Whisper (`tiny`, `base`, `small`) |
-| `JARVIS_TTS_ENGINE` | `xtts` | Engine TTS (`xtts` ou `edge`) |
-| `JARVIS_PORT` | `8000` | Porta do servidor |
-| `JARVIS_CHUNK_SIZE` | `500` | Tamanho dos chunks RAG |
-| `JARVIS_RAG_TOP_K` | `3` | Número de documentos recuperados |
+| `PATRICIA_WHISPER_MODEL` | `base` | Modelo Whisper (`tiny`, `base`, `small`) |
+| `PATRICIA_TTS_ENGINE` | `xtts` | Engine TTS (`xtts` ou `edge`) |
+| `PATRICIA_PORT` | `8000` | Porta do servidor |
+| `PATRICIA_CHUNK_SIZE` | `500` | Tamanho dos chunks RAG |
+| `PATRICIA_RAG_TOP_K` | `3` | Número de documentos recuperados |
+| `PATRICIA_CHROMA_DIR` | `.chroma/` | Diretório do banco ChromaDB |
 
 ## 🧪 Testes
 
@@ -128,9 +164,11 @@ python test_pipeline.py
 ## ⚠️ Notas
 
 - **Coqui XTTS v2** requer GPU para latência aceitável. Sem GPU, o fallback `edge-tts` é usado automaticamente.
+- **ffmpeg** é necessário no sistema para conversão MP3→WAV (usado pelo edge-tts fallback).
 - **faster-whisper** funciona em CPU com modelo `base`/`tiny` e `compute_type=int8`.
 - O projeto NÃO usa LangChain — RAG direto com ChromaDB + sentence-transformers.
 - Frontend é 100% vanilla HTML/CSS/JS — sem frameworks.
+- **Python 3.10–3.14** compatível. Coqui-TTS requer PyTorch.
 
 ## 📄 Licença
 
