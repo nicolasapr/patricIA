@@ -41,18 +41,14 @@ def test_rag_ingest_and_query():
     (
         data_dir / "test1.md"
     ).write_text(
-        "# Machine Learning
-
-"
+        "# Machine Learning\n\n"
         + "Machine learning é um subcampo da IA que permite sistemas aprenderem com dados.",
         encoding="utf-8",
     )
     (
         data_dir / "test2.md"
     ).write_text(
-        "# Redes Neurais
-
-"
+        "# Redes Neurais\n\n"
         + "Redes neurais são inspiradas no cérebro humano e processam informações em camadas.",
         encoding="utf-8",
     )
@@ -114,6 +110,42 @@ def test_orb_state():
 
     asyncio.run(test())
     print("✅ test_orb_state passed")
+
+
+def test_llm_adapter_mock():
+    """Test LLM adapter with mocked generation to verify history behavior."""
+    from llm import LLMAdapter
+    import config
+
+    # Mock class to avoid real API calls
+    class MockLLMAdapter(LLMAdapter):
+        def __init__(self, *args, **kwargs):
+            self.history = []
+            self.max_history_turns = 10
+
+        def generate(self, system_prompt: str, user_prompt: str, stream: bool = False):
+            # Override generate to test history without making requests
+            response = f"Mock response to: {user_prompt}"
+            self._add_to_history(user_prompt, response)
+            return response
+
+    adapter = MockLLMAdapter()
+
+    # Test generation and history
+    adapter.generate(config.SYSTEM_PROMPT, "Hello 1")
+    assert len(adapter.history) == 2
+    assert adapter.history[0]["role"] == "user"
+    assert adapter.history[1]["role"] == "assistant"
+
+    # Fill history to test rotation
+    adapter.max_history_turns = 2
+    adapter.generate(config.SYSTEM_PROMPT, "Hello 2")
+    adapter.generate(config.SYSTEM_PROMPT, "Hello 3")
+    assert len(adapter.history) == 4 # max 2 turns * 2 (user+assistant)
+    assert "Hello 2" in adapter.history[0]["content"]
+    assert "Hello 3" in adapter.history[2]["content"]
+
+    print("✅ test_llm_adapter_mock passed")
 
 
 def test_mock_pipeline():

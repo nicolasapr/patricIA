@@ -102,15 +102,25 @@ class STTEngine:
 
         # Final transcription on stop
         if audio_buffer:
-            audio_data = np.concatenate(audio_buffer)
-            segments, _ = self.model.transcribe(
-                audio_data.flatten().astype(np.float32),
-                language=self.language,
-                vad_filter=True,
-            )
-            text = " ".join(s.text for s in segments).strip()
-            if text:
-                on_final(text)
+            try:
+                audio_data = np.concatenate(audio_buffer)
+                segments, _ = self.model.transcribe(
+                    audio_data.flatten().astype(np.float32),
+                    language=self.language,
+                    vad_filter=True,
+                )
+                text = " ".join(s.text for s in segments).strip()
+                if text:
+                    on_final(text)
+            except Exception as e:
+                logger.error("STT error during final transcription on stop: %s", e)
+
+        # Clear the queue to free up memory
+        while not self._audio_queue.empty():
+            try:
+                self._audio_queue.get_nowait()
+            except queue.Empty:
+                break
 
     def start(self, on_partial: Callable, on_final: Callable):
         """Start recording from microphone.
@@ -153,13 +163,23 @@ class STTEngine:
         self._recording = False
 
         if self._stream:
-            self._stream.stop()
-            self._stream.close()
-            self._stream = None
+            try:
+                self._stream.stop()
+                self._stream.close()
+            except Exception as e:
+                logger.error("Error closing audio stream: %s", e)
+            finally:
+                self._stream = None
 
         if self._thread:
-            self._thread.join(timeout=5)
-            self._thread = None
+            try:
+                self._thread.join(timeout=5)
+                if self._thread.is_alive():
+                    logger.warning("STT thread did not terminate cleanly within timeout")
+            except Exception as e:
+                logger.error("Error joining STT thread: %s", e)
+            finally:
+                self._thread = None
 
     @property
     def is_recording(self) -> bool:

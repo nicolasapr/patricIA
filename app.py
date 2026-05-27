@@ -138,21 +138,52 @@ async def handle_text_input(ws: WebSocket, text: str):
         docs = rag.query(text)
         context = rag.format_context(docs)
 
-        # LLM generation
+        # LLM generation (Streaming)
         llm = get_adapter()
         user_prompt = f"Contexto do curso:\n{context}\n\nPergunta: {text}"
-        response_text = llm.generate(config.SYSTEM_PROMPT, user_prompt)
 
-        await ws.send_json({"type": "llm_response", "text": response_text})
-
-        # TTS synthesis
         await orb_manager.set_state(PipelineState.SPEAKING)
         tts = get_tts_engine()
-        audio_chunks = tts.synthesize_chunks(response_text)
 
-        for chunk in audio_chunks:
-            encoded = base64.b64encode(chunk).decode("utf-8")
-            await ws.send_json({"type": "audio_chunk", "data": encoded})
+        # Stream LLM output directly to chunker and synthesize
+        full_response_text = ""
+        sentence_buffer = ""
+        import re
+
+        # Regex to split at sentence end marks: . ! ?
+        sentence_end_re = re.compile(r'(?<=[.!?])\s+')
+
+        # Start streaming
+        for delta in llm.generate(config.SYSTEM_PROMPT, user_prompt, stream=True):
+            full_response_text += delta
+            sentence_buffer += delta
+
+            # Send text chunks to frontend as they come
+            await ws.send_json({"type": "llm_response", "text": full_response_text})
+
+            # Check if sentence_buffer contains a complete sentence
+            splits = sentence_end_re.split(sentence_buffer)
+            if len(splits) > 1:
+                # Synthesize all complete sentences
+                for sentence in splits[:-1]:
+                    sentence = sentence.strip()
+                    if sentence:
+                        # Yield control to event loop to synthesize without blocking everything
+                        audio_chunk = await asyncio.to_thread(tts.synthesize, sentence)
+                        if audio_chunk:
+                            encoded = base64.b64encode(audio_chunk).decode("utf-8")
+                            await ws.send_json({"type": "audio_chunk", "data": encoded})
+
+                # Keep the remainder in buffer
+                sentence_buffer = splits[-1]
+
+        # Synthesize any remaining text
+        sentence_buffer = sentence_buffer.strip()
+        if sentence_buffer:
+            audio_chunk = await asyncio.to_thread(tts.synthesize, sentence_buffer)
+            if audio_chunk:
+                encoded = base64.b64encode(audio_chunk).decode("utf-8")
+                await ws.send_json({"type": "audio_chunk", "data": encoded})
 
         await ws.send_json({"type": "audio_end"})
 

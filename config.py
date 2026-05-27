@@ -59,7 +59,8 @@ WHISPER_DEVICE = os.getenv("PATRICIA_WHISPER_DEVICE", "cpu")
 TTS_ENGINE = os.getenv("PATRICIA_TTS_ENGINE", "xtts")  # xtts | edge
 XTTS_MODEL_PATH = os.getenv("PATRICIA_XTTS_MODEL_PATH", "")
 XTTS_LANGUAGE = "pt"
-EDGE_TTS_VOICE = os.getenv("PATRICIA_EDGE_TTS_VOICE", "pt-BR-AntonioNeural")
+# FranciscaNeural usually sounds more natural for PT-BR but Antonio is also good.
+EDGE_TTS_VOICE = os.getenv("PATRICIA_EDGE_TTS_VOICE", "pt-BR-FranciscaNeural")
 
 # ── Server ─────────────────────────────────────────────────────
 HOST = os.getenv("PATRICIA_HOST", "0.0.0.0")

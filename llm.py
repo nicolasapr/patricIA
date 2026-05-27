@@ -30,6 +30,8 @@ class LLMAdapter:
             client_kwargs["api_key"] = self.api_key
 
         self.client = OpenAI(**client_kwargs)
+        self.history = []  # Store conversation history
+        self.max_history_turns = 10  # Maximum number of exchanges to remember
         logger.info("LLM adapter: provider=%s model=%s", self.provider, self.model)
 
     def generate(
@@ -47,10 +49,12 @@ class LLMAdapter:
         Returns:
             Generated text string, or stream iterator
         """
-        messages = [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt},
-        ]
+        messages = [{"role": "system", "content": system_prompt}]
+
+        # Add conversation history
+        messages.extend(self.history)
+
+        messages.append({"role": "user", "content": user_prompt})
 
         kwargs = {
             "model": self.model,
@@ -65,25 +69,41 @@ class LLMAdapter:
             kwargs.pop("max_tokens", None)
 
         if stream:
-            return self._stream_response(kwargs)
+            return self._stream_response(kwargs, user_prompt)
 
         try:
             response = self.client.chat.completions.create(**kwargs)
             text = response.choices[0].message.content.strip()
             logger.debug("LLM response (%d chars): %s...", len(text), text[:80])
+
+            # Save to history
+            self._add_to_history(user_prompt, text)
+
             return text
         except Exception as e:
             logger.error("LLM API error: %s", e)
             raise
 
-    def _stream_response(self, kwargs: dict):
+    def _add_to_history(self, user_prompt: str, response: str):
+        self.history.append({"role": "user", "content": user_prompt})
+        self.history.append({"role": "assistant", "content": response})
+        # Keep only the last `max_history_turns` pairs
+        if len(self.history) > self.max_history_turns * 2:
+            self.history = self.history[-self.max_history_turns * 2:]
+
+    def _stream_response(self, kwargs: dict, user_prompt: str):
         """Stream response, yielding text deltas."""
+        full_response = ""
         try:
             stream = self.client.chat.completions.create(**kwargs)
             for chunk in stream:
                 delta = chunk.choices[0].delta
                 if delta and delta.content:
+                    full_response += delta.content
                     yield delta.content
+
+            # Save the complete response to history
+            self._add_to_history(user_prompt, full_response)
         except Exception as e:
             logger.error("LLM stream error: %s", e)
             raise

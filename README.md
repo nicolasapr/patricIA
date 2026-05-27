@@ -70,12 +70,26 @@ sudo dnf install ffmpeg portaudio
 brew install ffmpeg portaudio
 ```
 
-### 2. Instalar dependências Python
+### 2. Instalar dependências Python via `uv` (Recomendado)
 
 > **Compatibilidade**: Python 3.10–3.14. Coqui-TTS requer PyTorch (GPU recomendada para XTTS v2).
+> Recomendamos fortemente o uso do [uv](https://github.com/astral-sh/uv) devido a sua alta velocidade.
+
+Se ainda não tiver o `uv` instalado, instale com:
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+Para inicializar o projeto com dependências via uv:
 
 ```bash
 cd ~/Projetos/patricIA
+uv sync
+```
+Você também pode rodar comandos Python usando `uv run`, exemplo: `uv run app.py`.
+
+*(Alternativa Clássica via pip)*
+```bash
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
